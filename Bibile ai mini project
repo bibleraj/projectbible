@@ -1,0 +1,66 @@
+from queue import PriorityQueue
+
+# Define the A* algorithm
+def a_star_search(graph, start, goal, heuristic):
+
+    open_list = PriorityQueue()
+    open_list.put((0, start))
+
+    came_from = {}               # To reconstruct the path
+    g_score = {node: float('inf') for node in graph}
+    g_score[start] = 0
+
+    f_score = {node: float('inf') for node in graph}
+    f_score[start] = heuristic[start]
+
+    while not open_list.empty():
+        current = open_list.get()[1]
+
+        # If goal reached → reconstruct path
+        if current == goal:
+            path = []
+            while current in came_from:
+                path.append(current)
+                current = came_from[current]
+            path.append(start)
+            path.reverse()
+            return path
+
+        # Explore neighbors
+        for neighbor, cost in graph[current].items():
+
+            tentative_g = g_score[current] + cost
+
+            if tentative_g < g_score[neighbor]:
+                came_from[neighbor] = current
+                g_score[neighbor] = tentative_g
+                f_score[neighbor] = tentative_g + heuristic[neighbor]
+                open_list.put((f_score[neighbor], neighbor))
+
+    return None  # No path found
+
+
+# -------------------------- Example Usage --------------------------
+
+graph = {
+    'A': {'B': 1, 'C': 4},
+    'B': {'A': 1, 'D': 2, 'E': 5},
+    'C': {'A': 4, 'F': 3},
+    'D': {'B': 2},
+    'E': {'B': 5, 'F': 1},
+    'F': {'C': 3, 'E': 1}
+}
+
+heuristic = {
+    'A': 7,
+    'B': 6,
+    'C': 5,
+    'D': 4,
+    'E': 2,
+    'F': 0
+}
+
+start = 'A'
+goal = 'F'
+
+print("Shortest Path using A*: ", a_star_search(graph, start, goal, heuristic))
